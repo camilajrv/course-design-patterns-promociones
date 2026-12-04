@@ -40,11 +40,10 @@ class DiscountStrategyTests(unittest.TestCase):
 
 class PromotionServiceTests(unittest.TestCase):
     def setUp(self):
-        self.original_directory = os.getcwd()
         self.temp_directory = tempfile.TemporaryDirectory()
-        os.chdir(self.temp_directory.name)
+        self.database_path = os.path.join(self.temp_directory.name, "db.json")
 
-        with open("db.json", "w", encoding="utf-8") as data_file:
+        with open(self.database_path, "w", encoding="utf-8") as data_file:
             json.dump(
                 {
                     "products": [
@@ -56,11 +55,10 @@ class PromotionServiceTests(unittest.TestCase):
                 data_file
             )
 
-        self.services = build_dependencies()
+        self.services = build_dependencies(self.database_path)
         self.service = self.services["promotion_service"]
 
     def tearDown(self):
-        os.chdir(self.original_directory)
         self.temp_directory.cleanup()
 
     def test_calculate_percentage_discount(self):
@@ -112,10 +110,9 @@ class PromotionServiceTests(unittest.TestCase):
 @unittest.skipUnless(importlib.util.find_spec("flask") and importlib.util.find_spec("flask_restful"), "Flask dependencies are not installed")
 class PromotionEndpointTests(unittest.TestCase):
     def setUp(self):
-        self.original_directory = os.getcwd()
         self.temp_directory = tempfile.TemporaryDirectory()
-        os.chdir(self.temp_directory.name)
-        with open("db.json", "w", encoding="utf-8") as data_file:
+        self.database_path = os.path.join(self.temp_directory.name, "db.json")
+        with open(self.database_path, "w", encoding="utf-8") as data_file:
             json.dump(
                 {
                     "products": [{"id": 1, "name": "T-Shirt", "category": "men", "price": 100.0}],
@@ -125,10 +122,9 @@ class PromotionEndpointTests(unittest.TestCase):
                 data_file
             )
         from app import create_app
-        self.client = create_app().test_client()
+        self.client = create_app(self.database_path).test_client()
 
     def tearDown(self):
-        os.chdir(self.original_directory)
         self.temp_directory.cleanup()
 
     def test_endpoint_calculates_discount_with_authentication(self):

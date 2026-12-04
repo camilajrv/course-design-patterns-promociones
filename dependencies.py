@@ -1,3 +1,5 @@
+import os
+
 from endpoints.services.category_service import CategoryService
 from endpoints.services.favorite_service import FavoriteService
 from endpoints.services.product_service import ProductService
@@ -9,13 +11,21 @@ from repositories.product_repository import ProductRepository
 from utils.database_connection import DatabaseConnection
 
 
-def build_dependencies():
+DEFAULT_DATABASE_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "db.json"
+)
+
+
+def build_dependencies(database_path=DEFAULT_DATABASE_PATH):
     """Build the application's shared persistence and service dependencies.
 
     All repositories share one DatabaseConnection so that updates to products,
     categories and favorites operate on the same in-memory JSON document.
+    The default path is resolved relative to this file, so the application
+    works regardless of the current working directory.
     """
-    database = DatabaseConnection("db.json")
+    database = DatabaseConnection(database_path)
     database.connect()
 
     product_repository = ProductRepository(database)

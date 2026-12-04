@@ -11,7 +11,7 @@ API REST académica desarrollada con Python, Flask y Flask-RESTful. La aplicaci�
 
 ```powershell
 python -m venv venv
-.env\Scripts\Activate.ps1
+.\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python app.py
 ```
@@ -81,7 +81,8 @@ course_design_patterns/
 │       ├── auth_service.py
 │       ├── category_service.py
 │       ├── favorite_service.py
-│       └── product_service.py
+│       ├── product_service.py
+│       └── promotion_service.py
 ├── discounts/
 │   ├── discount_strategy.py
 │   ├── percentage_discount.py
@@ -92,6 +93,9 @@ course_design_patterns/
 │   ├── category_repository.py
 │   ├── favorite_repository.py
 │   └── product_repository.py
+├── tests/
+│   ├── test_promotions.py
+│   └── test_services.py
 └── utils/
     └── database_connection.py
 ```
@@ -115,7 +119,7 @@ Las pruebas cubren las estrategias de descuento, las reglas de validación, el c
 
 ## Alcance y limitaciones
 
-La aplicación conserva el almacenamiento JSON y el token fijo del proyecto académico. No incorpora una base de datos externa, autenticación de producción ni una suite automatizada de pruebas.
+La aplicación conserva el almacenamiento JSON y el token fijo del proyecto académico. No incorpora una base de datos externa ni autenticación de producción.
 
 ## Módulo de promociones y descuentos
 

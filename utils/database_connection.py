@@ -11,10 +11,10 @@ class DatabaseConnection:
         try:
             with open(self.json_file_path, 'r', encoding='utf-8') as json_file:
                 self.data = json.load(json_file)
-
-        except FileNotFoundError:
-            self.data = None
-            print("Error: JSON file not found.")
+        except FileNotFoundError as error:
+            raise FileNotFoundError(
+                f"JSON database file not found: {self.json_file_path}"
+            ) from error
 
     def _save(self):
         if self.data is None:

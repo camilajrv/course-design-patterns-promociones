@@ -1,3 +1,6 @@
+import math
+
+
 class ProductService:
     def __init__(self, product_repository, category_repository):
         self.product_repository = product_repository
@@ -27,19 +30,24 @@ class ProductService:
         if not category:
             return {"message": "Product category is required"}, 400
 
-        if price <= 0:
+        if not math.isfinite(price) or price <= 0:
             return {
                 "message": "Product price must be greater than zero"
             }, 400
 
         categories = self.category_repository.get_all()
-        category_exists = any(
-            item["name"].lower() == category.lower()
-            for item in categories
+        existing_category = next(
+            (
+                item for item in categories
+                if item["name"].lower() == category.lower()
+            ),
+            None
         )
 
-        if not category_exists:
+        if existing_category is None:
             return {"message": "Category does not exist"}, 400
+
+        category = existing_category["name"]
 
         products = self.product_repository.get_all()
         new_product = {

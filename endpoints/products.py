@@ -10,13 +10,13 @@ class ProductsResource(Resource):
 
     @require_auth
     def get(self, product_id=None):
+        if product_id is not None:
+            return self.product_service.get_product_by_id(product_id)
+
         category_filter = request.args.get("category")
 
         if category_filter:
             return self.product_service.get_products(category_filter)
-
-        if product_id is not None:
-            return self.product_service.get_product_by_id(product_id)
 
         return self.product_service.get_products()
 
