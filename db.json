@@ -143,6 +143,12 @@
             "name": "lala",
             "category": "kids",
             "price": 9.0
+        },
+        {
+            "id": 24,
+            "name": "Gorra",
+            "category": "accessories",
+            "price": 12.0
         }
     ],
     "categories": [
