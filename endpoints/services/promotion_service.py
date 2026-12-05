@@ -1,9 +1,7 @@
 import math
 
 from discounts.discount_calculator import DiscountCalculator
-from discounts.fixed_amount_discount import FixedAmountDiscount
-from discounts.no_discount import NoDiscount
-from discounts.percentage_discount import PercentageDiscount
+from discounts.discount_factory import DiscountFactory, UnknownDiscountTypeError
 
 
 class PromotionService:
@@ -30,29 +28,23 @@ class PromotionService:
         normalized_type = (discount_type or "").strip().lower()
 
         try:
-            if normalized_type == "percentage":
-                discount_value = self._parse_value(value)
-                strategy = PercentageDiscount(discount_value)
-            elif normalized_type == "fixed":
-                discount_value = self._parse_value(value)
-                strategy = FixedAmountDiscount(discount_value)
-                if discount_value > price:
-                    return {
-                        "message": "Discount cannot exceed product price"
-                    }, 400
-            elif normalized_type == "none":
-                strategy = NoDiscount()
-            else:
-                return {
-                    "message": "Invalid discount type. Use percentage, fixed or none"
-                }, 400
+            strategy = DiscountFactory.create(normalized_type, value)
+        except UnknownDiscountTypeError:
+            return {
+                "message": "Invalid discount type. Use percentage, fixed or none"
+            }, 400
         except (TypeError, ValueError):
             return {"message": "A valid discount value is required"}, 400
 
         # Create a calculator per request so concurrent requests do not share
         # mutable strategy state.
         calculator = self.discount_calculator_factory(strategy)
-        discount = calculator.calculate(price)
+
+        try:
+            discount = calculator.calculate(price)
+        except ValueError as error:
+            return {"message": str(error)}, 400
+
         final_price = round(price - discount, 2)
 
         return {
@@ -62,12 +54,3 @@ class PromotionService:
             "discount_applied": round(discount, 2),
             "final_price": final_price
         }, 200
-
-    @staticmethod
-    def _parse_value(value):
-        if value is None:
-            raise ValueError("Discount value is required")
-        parsed_value = float(value)
-        if not math.isfinite(parsed_value):
-            raise ValueError("Discount value must be finite")
-        return parsed_value
