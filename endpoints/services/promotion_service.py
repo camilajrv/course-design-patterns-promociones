@@ -1,7 +1,9 @@
+
 import math
 
 from discounts.discount_calculator import DiscountCalculator
 from discounts.discount_factory import DiscountFactory, UnknownDiscountTypeError
+from utils.money_utils import round_money
 
 
 class PromotionService:
@@ -45,12 +47,18 @@ class PromotionService:
         except ValueError as error:
             return {"message": str(error)}, 400
 
-        final_price = round(price - discount, 2)
+        # Apply a consistent monetary rounding policy.
+        original_price = round_money(price)
+        discount_applied = round_money(discount)
+
+        final_price = round_money(
+            original_price - discount_applied
+        )
 
         return {
             "product_id": product_id,
-            "original_price": round(price, 2),
+            "original_price": float(original_price),
             "discount_type": normalized_type,
-            "discount_applied": round(discount, 2),
-            "final_price": final_price
+            "discount_applied": float(discount_applied),
+            "final_price": float(final_price)
         }, 200

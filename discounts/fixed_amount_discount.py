@@ -1,5 +1,5 @@
 from discounts.discount_strategy import DiscountStrategy
-
+from utils.money_utils import round_money
 
 class FixedAmountDiscount(DiscountStrategy):
     def __init__(self, amount):
@@ -10,4 +10,4 @@ class FixedAmountDiscount(DiscountStrategy):
     def calculate_discount(self, price):
         if self.amount > price:
             raise ValueError("Discount cannot exceed product price")
-        return round(self.amount, 2)
+        return float(round_money(self.amount))
